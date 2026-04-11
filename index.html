@@ -285,8 +285,10 @@
     const n = items.length;
     const step = 360/n;
     const winner = Math.floor(Math.random()*n);
-    const targetAngle = 360*5 + (360 - (winner*step + step/2));
-    rotation += targetAngle;
+    const winnerAngle = (winner * step + step / 2) % 360;
+    const currentMod = ((rotation % 360) + 360) % 360;
+    const needed = ((360 - winnerAngle) - currentMod + 360) % 360;
+    rotation += 360 * 5 + needed;
     canvas.style.transform = `rotate(${rotation}deg)`;
 
     setTimeout(() => {
