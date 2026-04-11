@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>今天吃什麼？</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 40px;
+    color: #333;
+  }
+  h1 {
+    margin: 10px 0 20px;
+    font-size: clamp(24px, 6vw, 36px);
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  .wheel-wrap {
+    position: relative;
+    width: min(90vw, 400px);
+    aspect-ratio: 1;
+    margin-bottom: 20px;
+  }
+  .pointer {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 18px solid transparent;
+    border-right: 18px solid transparent;
+    border-top: 32px solid #d63031;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    z-index: 3;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25), inset 0 0 0 8px #fff;
+    transition: transform 4s cubic-bezier(0.17, 0.67, 0.3, 1);
+    background: #fff;
+  }
+  .center-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    border: 4px solid #fff;
+    background: linear-gradient(135deg, #ff6b6b, #ee5253);
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 2;
+  }
+  .center-btn:active { transform: translate(-50%, -50%) scale(0.95); }
+  .center-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .result {
+    font-size: clamp(20px, 5vw, 28px);
+    font-weight: bold;
+    color: #d63031;
+    min-height: 40px;
+    margin: 10px 0 20px;
+    text-align: center;
+  }
+  .panel {
+    width: min(92vw, 480px);
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  }
+  .panel h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+  }
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  input[type="text"] {
+    flex: 1;
+    padding: 12px 14px;
+    border: 2px solid #ffcbb0;
+    border-radius: 10px;
+    font-size: 16px;
+    outline: none;
+    background: #fff;
+  }
+  input[type="text"]:focus { border-color: #ff6b6b; }
+  button.add {
+    padding: 0 18px;
+    background: #ff6b6b;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  button.add:active { background: #ee5253; }
+  .list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #fff;
+    border-radius: 20px;
+    font-size: 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .tag span.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .tag button {
+    background: none;
+    border: none;
+    color: #999;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0 2px;
+    line-height: 1;
+  }
+  .tag button:active { color: #d63031; }
+  .hint {
+    color: #888;
+    font-size: 13px;
+    margin-top: 10px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <h1>🍽️ 今天吃什麼？</h1>
+  <div class="wheel-wrap">
+    <div class="pointer"></div>
+    <canvas id="wheel" width="600" height="600"></canvas>
+    <button class="center-btn" id="spinBtn">GO!</button>
+  </div>
+  <div class="result" id="result">按下 GO 開始！</div>
+
+  <div class="panel">
+    <h2>選項清單</h2>
+    <div class="input-row">
+      <input type="text" id="foodInput" placeholder="輸入食物名稱…" maxlength="12">
+      <button class="add" id="addBtn">新增</button>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="hint">點選標籤旁的 × 可以移除</div>
+  </div>
+
+<script>
+(function(){
+  const COLORS = ['#ff6b6b','#feca57','#48dbfb','#1dd1a1','#ff9ff3','#54a0ff','#5f27cd','#ff9f43','#00d2d3','#c8d6e5'];
+  const DEFAULT_FOODS = ['牛肉麵','日式拉麵','壽司','火鍋','滷肉飯','便當','炒飯','義大利麵','漢堡','水餃','咖哩飯','燒肉'];
+  const STORAGE_KEY = 'food-wheel-items';
+
+  let items = load();
+  const canvas = document.getElementById('wheel');
+  const ctx = canvas.getContext('2d');
+  const spinBtn = document.getElementById('spinBtn');
+  const resultEl = document.getElementById('result');
+  const listEl = document.getElementById('list');
+  const input = document.getElementById('foodInput');
+  const addBtn = document.getElementById('addBtn');
+  let rotation = 0;
+  let spinning = false;
+
+  function load(){
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (Array.isArray(saved) && saved.length) return saved;
+    } catch(e){}
+    return DEFAULT_FOODS.slice();
+  }
+  function save(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }
+
+  function drawWheel(){
+    const size = canvas.width;
+    const cx = size/2, cy = size/2, r = size/2 - 10;
+    ctx.clearRect(0,0,size,size);
+    if (items.length === 0){
+      ctx.fillStyle = '#eee';
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#999';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('請新增選項', cx, cy);
+      return;
+    }
+    const n = items.length;
+    const step = (Math.PI*2)/n;
+    for (let i=0;i<n;i++){
+      const start = -Math.PI/2 + i*step;
+      const end = start + step;
+      ctx.beginPath();
+      ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,r,start,end);
+      ctx.closePath();
+      ctx.fillStyle = COLORS[i % COLORS.length];
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx,cy);
+      ctx.rotate(start + step/2);
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff';
+      const fontSize = Math.max(16, Math.min(28, 200/Math.max(items[i].length,4)));
+      ctx.font = `bold ${fontSize}px -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif`;
+      ctx.shadowColor = 'rgba(0,0,0,0.3)';
+      ctx.shadowBlur = 4;
+      ctx.fillText(items[i], r - 20, 0);
+      ctx.restore();
+    }
+  }
+
+  function renderList(){
+    listEl.innerHTML = '';
+    items.forEach((item, idx) => {
+      const tag = document.createElement('div');
+      tag.className = 'tag';
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.background = COLORS[idx % COLORS.length];
+      const label = document.createElement('span');
+      label.textContent = item;
+      const btn = document.createElement('button');
+      btn.textContent = '×';
+      btn.setAttribute('aria-label','移除');
+      btn.onclick = () => {
+        items.splice(idx,1);
+        save(); drawWheel(); renderList();
+      };
+      tag.append(dot, label, btn);
+      listEl.appendChild(tag);
+    });
+  }
+
+  function addItem(){
+    const v = input.value.trim();
+    if (!v) return;
+    if (items.includes(v)){
+      input.value = '';
+      return;
+    }
+    items.push(v);
+    input.value = '';
+    save(); drawWheel(); renderList();
+  }
+
+  function spin(){
+    if (spinning || items.length === 0) return;
+    spinning = true;
+    spinBtn.disabled = true;
+    resultEl.textContent = '轉啊轉…';
+
+    const n = items.length;
+    const step = 360/n;
+    const winner = Math.floor(Math.random()*n);
+    const targetAngle = 360*5 + (360 - (winner*step + step/2));
+    rotation += targetAngle;
+    canvas.style.transform = `rotate(${rotation}deg)`;
+
+    setTimeout(() => {
+      resultEl.textContent = '🎉 ' + items[winner];
+      spinning = false;
+      spinBtn.disabled = false;
+    }, 4100);
+  }
+
+  spinBtn.addEventListener('click', spin);
+  addBtn.addEventListener('click', addItem);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') addItem(); });
+
+  drawWheel();
+  renderList();
+})();
+</script>
+</body>
+</html>
