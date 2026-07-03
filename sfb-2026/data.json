@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "source": "金融監督管理委員會 證券期貨局（證期局）裁罰案件",
+    "sourceUrl": "https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102",
+    "year": 2026,
+    "collectedAt": "2026-07-03",
+    "collectedBy": "web-search 樣本（非完整母體）",
+    "note": "本執行環境的網路政策封鎖 sfb.gov.tw 直連，故此處為以搜尋引擎索引到、且可回連官方頁面驗證的 2026 年（民國115年）裁罰案樣本。欲取得完整母體，請於可連線環境執行 scrape_sfb.py 後匯入本儀表板。"
+  },
+  "cases": [
+    {
+      "id": "202601140001",
+      "date": "2026-01-14",
+      "entity": "致和證券股份有限公司",
+      "category": "證券商",
+      "docNo": "金管證券罰字第11403668561號；金管證券字第1140366856號",
+      "law": "證券交易法",
+      "disposition": "罰鍰",
+      "amount": null,
+      "summary": "違反證券管理法令之處分案。",
+      "url": "https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102&mcustomize=multimessages_view.jsp&dataserno=202601140001&dtable=Penalty"
+    },
+    {
+      "id": "202602040001",
+      "date": "2026-02-04",
+      "entity": "台新綜合證券股份有限公司",
+      "category": "證券商",
+      "docNo": "金管證券罰字第1150380624號",
+      "law": "證券交易法第178條之1第1項第4款",
+      "disposition": "罰鍰",
+      "amount": 300000,
+      "summary": "內部控制制度未落實：跨分公司單日委託金額達1,000萬元以上客戶之徵信作業未確實；受理非專業投資人買進2倍反向ETF等外國有價證券買賣作業處理不當。",
+      "url": "https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102&mcustomize=multimessages_view.jsp&dataserno=202602040001&dtable=Penalty"
+    },
+    {
+      "id": "202603020001",
+      "date": "2026-03-02",
+      "entity": "施會計師",
+      "category": "會計師",
+      "docNo": "金管證審罰字第1150334183號",
+      "law": "洗錢防制法",
+      "disposition": "罰鍰",
+      "amount": null,
+      "summary": "會計師違反洗錢防制法處分案。",
+      "url": "https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102&mcustomize=multimessages_view.jsp&dataserno=202603020001&dtable=Penalty"
+    },
+    {
+      "id": "202603130001",
+      "date": "2026-03-13",
+      "entity": "國票綜合證券股份有限公司及其受僱人",
+      "category": "期貨",
+      "docNo": "金管證期罰字第1150332300號；金管證期字第11503323001號",
+      "law": "期貨交易法",
+      "disposition": "罰鍰",
+      "amount": null,
+      "summary": "違反期貨管理法令處分案。",
+      "url": "https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102&mcustomize=multimessages_view.jsp&dataserno=202603130001&dtable=Penalty"
+    },
+    {
+      "id": "202604020001",
+      "date": "2026-04-02",
+      "entity": "永冠能源科技集團有限公司（負責人）",
+      "category": "公發公司／負責人",
+      "docNo": "金管證審罰字第1150381498號",
+      "law": "證券交易法",
+      "disposition": "罰鍰",
+      "amount": null,
+      "summary": "處永冠能源科技集團有限公司負責人罰鍰案。",
+      "url": "https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102&mcustomize=multimessages_view.jsp&dataserno=202604020001&dtable=Penalty"
+    },
+    {
+      "id": "202604230001",
+      "date": "2026-04-23",
+      "entity": "兆豐國際證券投資信託股份有限公司",
+      "category": "投信投顧",
+      "docNo": "金管證投罰字第1150381822號",
+      "law": "證券投資信託及顧問法",
+      "disposition": "罰鍰",
+      "amount": 300000,
+      "summary": "廣告違規：追蹤指數股票型基金(ETF)廣告以「每月配息」為主要訴求。",
+      "url": "https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102&mcustomize=multimessages_view.jsp&dataserno=202604230001&dtable=Penalty"
+    },
+    {
+      "id": "202604240001",
+      "date": "2026-04-24",
+      "entity": "康和綜合證券股份有限公司",
+      "category": "證券商",
+      "docNo": "金管證券罰字第1150334483號",
+      "law": "證券交易法",
+      "disposition": "罰鍰",
+      "amount": null,
+      "summary": "違反證券管理法令處分案。",
+      "url": "https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102&mcustomize=multimessages_view.jsp&dataserno=202604240001&dtable=Penalty"
+    },
+    {
+      "id": "202606030002",
+      "date": "2026-06-03",
+      "entity": "永豐金證券股份有限公司",
+      "category": "證券商",
+      "docNo": "金管證券罰字第11503825881號；金管證券字第11503825882號",
+      "law": "證券交易法第178條之1第1項第4款",
+      "disposition": "罰鍰",
+      "amount": 600000,
+      "summary": "內部控制制度未落實：業務員未簽推薦契約即招攬、內部人與客戶同一IP下單、財務人員以個人行動裝置翻拍傳真客戶申請文件、員工以親屬帳戶買賣股票等。",
+      "url": "https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102&mcustomize=multimessages_view.jsp&dataserno=202606030002&dtable=Penalty"
+    }
+  ]
+}

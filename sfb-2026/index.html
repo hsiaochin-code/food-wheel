@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>證期局 2026 裁罰缺失儀表板</title>
+<style>
+  :root {
+    --plane:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+    --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,0.10);
+    --s1:#2a78d6; --s2:#1baf7a; --s3:#eda100; --s4:#4a3aa7; --s5:#eb6834;
+    --good:#0ca30c; --warn:#fab219; --crit:#d03b3b;
+    --shadow:0 1px 3px rgba(0,0,0,0.06),0 6px 20px rgba(0,0,0,0.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --plane:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7; --muted:#898781;
+      --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,0.10);
+      --s1:#3987e5; --s2:#199e70; --s3:#c98500; --s4:#9085e9; --s5:#d95926;
+      --good:#0ca30c; --warn:#fab219; --crit:#d03b3b;
+      --shadow:0 1px 3px rgba(0,0,0,0.4),0 6px 20px rgba(0,0,0,0.4);
+    }
+  }
+  :root[data-theme="light"]{
+    --plane:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+    --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,0.10);
+    --s1:#2a78d6; --s2:#1baf7a; --s3:#eda100; --s4:#4a3aa7; --s5:#eb6834;
+    --shadow:0 1px 3px rgba(0,0,0,0.06),0 6px 20px rgba(0,0,0,0.06);
+  }
+  :root[data-theme="dark"]{
+    --plane:#0d0d0d; --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,0.10);
+    --s1:#3987e5; --s2:#199e70; --s3:#c98500; --s4:#9085e9; --s5:#d95926;
+    --shadow:0 1px 3px rgba(0,0,0,0.4),0 6px 20px rgba(0,0,0,0.4);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--plane); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:24px 20px 64px;}
+  header.top{display:flex; flex-wrap:wrap; align-items:flex-start; gap:16px; justify-content:space-between; margin-bottom:20px;}
+  .title h1{font-size:clamp(20px,3.4vw,28px); margin:0 0 4px; letter-spacing:-.01em;}
+  .title .sub{color:var(--ink2); font-size:13px;}
+  .title .sub a{color:var(--s1); text-decoration:none;}
+  .title .sub a:hover{text-decoration:underline;}
+  .tools{display:flex; gap:8px; flex-wrap:wrap;}
+  .btn{
+    font:inherit; font-size:13px; padding:8px 12px; border-radius:9px; cursor:pointer;
+    border:1px solid var(--border); background:var(--surface); color:var(--ink); box-shadow:var(--shadow);
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn:hover{border-color:var(--s1);}
+  .banner{
+    background:color-mix(in srgb, var(--warn) 14%, var(--surface));
+    border:1px solid color-mix(in srgb, var(--warn) 50%, var(--border));
+    color:var(--ink); font-size:12.5px; padding:10px 14px; border-radius:10px; margin-bottom:20px;
+  }
+  .banner b{color:var(--ink);}
+  .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:22px;}
+  .kpi{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow);}
+  .kpi .label{font-size:12px; color:var(--muted); margin-bottom:6px;}
+  .kpi .val{font-size:26px; font-weight:700; letter-spacing:-.02em;}
+  .kpi .val small{font-size:13px; font-weight:600; color:var(--ink2); margin-left:4px;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:22px;}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr;}}
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px; box-shadow:var(--shadow);}
+  .card h2{font-size:15px; margin:0 0 2px;}
+  .card .hint{font-size:12px; color:var(--muted); margin:0 0 14px;}
+  svg{display:block; width:100%; height:auto; overflow:visible;}
+  .axislbl{fill:var(--muted); font-size:11px;}
+  .barval{fill:var(--ink); font-size:11px; font-weight:600; font-variant-numeric:tabular-nums;}
+  .catlbl{fill:var(--ink2); font-size:12px;}
+  .filters{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px;}
+  .chip{
+    font:inherit; font-size:12.5px; padding:6px 12px; border-radius:999px; cursor:pointer;
+    border:1px solid var(--border); background:var(--surface); color:var(--ink2); display:inline-flex; align-items:center; gap:6px;
+  }
+  .chip .dot{width:9px; height:9px; border-radius:50%;}
+  .chip.active{color:#fff; border-color:transparent;}
+  .search{flex:1; min-width:160px; padding:8px 12px; border-radius:9px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font:inherit; font-size:13px;}
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th,td{text-align:left; padding:10px 10px; border-bottom:1px solid var(--grid); vertical-align:top;}
+  th{color:var(--muted); font-weight:600; font-size:12px; cursor:pointer; white-space:nowrap; user-select:none;}
+  th.sorted::after{content:" ▾"; color:var(--s1);}
+  th.sorted.asc::after{content:" ▴";}
+  td.amt{font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .pill{display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--ink2);}
+  .pill .dot{width:8px; height:8px; border-radius:50%;}
+  td a{color:var(--s1); text-decoration:none;}
+  td a:hover{text-decoration:underline;}
+  .entity{font-weight:600; color:var(--ink);}
+  .doc{color:var(--muted); font-size:11.5px; margin-top:2px;}
+  .tip{position:fixed; pointer-events:none; z-index:20; background:var(--ink); color:var(--surface); font-size:12px; padding:7px 10px; border-radius:8px; box-shadow:0 4px 14px rgba(0,0,0,.3); opacity:0; transition:opacity .1s; max-width:240px;}
+  .foot{color:var(--muted); font-size:12px; margin-top:26px; text-align:center;}
+  .empty{color:var(--muted); text-align:center; padding:30px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="title">
+      <h1>證期局 2026 裁罰缺失儀表板</h1>
+      <div class="sub">資料來源：金管會證券期貨局
+        <a id="srcLink" href="https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102" target="_blank" rel="noopener">裁罰案件公告</a>
+        · <span id="metaInfo"></span>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="btn" id="themeBtn" title="切換淺／深色">◑ 主題</button>
+      <button class="btn" id="importBtn" title="匯入 scrape_sfb.py 產生的 JSON">⭱ 匯入資料</button>
+      <button class="btn" id="resetBtn" title="還原內建樣本">↺ 還原</button>
+      <button class="btn" id="csvBtn" title="下載目前檢視為 CSV">⭳ CSV</button>
+      <input type="file" id="fileInput" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>每月裁罰件數</h2>
+      <p class="hint">依公告日期（自案件序號推得）統計，2026 年 1–12 月</p>
+      <div id="trend"></div>
+    </div>
+    <div class="card">
+      <h2>受處分對象類別</h2>
+      <p class="hint">點擊長條可篩選下方表格</p>
+      <div id="cats"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-bottom:12px;">裁罰案件明細</h2>
+    <div class="filters" id="filters"></div>
+    <div style="overflow-x:auto;">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th data-k="date">公告日</th>
+            <th data-k="entity">受處分對象</th>
+            <th data-k="category">類別</th>
+            <th data-k="law">法令依據</th>
+            <th data-k="summary">缺失事由</th>
+            <th data-k="amount">罰鍰(元)</th>
+            <th>連結</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty" hidden>目前篩選條件下沒有資料。</div>
+  </div>
+
+  <div class="foot" id="foot"></div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+/* ---------- 內建資料（可用「匯入資料」以 scrape_sfb.py 產出的 JSON 取代） ---------- */
+const DEFAULT_DATA = {
+  "meta": {
+    "source": "金融監督管理委員會 證券期貨局（證期局）裁罰案件",
+    "sourceUrl": "https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102",
+    "year": 2026,
+    "collectedAt": "2026-07-03",
+    "collectedBy": "web-search 樣本（非完整母體）",
+    "note": "本執行環境的網路政策封鎖 sfb.gov.tw 直連，故此處為以搜尋引擎索引到、且可回連官方頁面驗證的 2026 年（民國115年）裁罰案樣本。欲取得完整母體，請於可連線環境執行 scrape_sfb.py 後匯入本儀表板。"
+  },
+  "cases": [
+    {"id":"202601140001","date":"2026-01-14","entity":"致和證券股份有限公司","category":"證券商","docNo":"金管證券罰字第11403668561號；金管證券字第1140366856號","law":"證券交易法","disposition":"罰鍰","amount":null,"summary":"違反證券管理法令之處分案。","url":"https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102&mcustomize=multimessages_view.jsp&dataserno=202601140001&dtable=Penalty"},
+    {"id":"202602040001","date":"2026-02-04","entity":"台新綜合證券股份有限公司","category":"證券商","docNo":"金管證券罰字第1150380624號","law":"證券交易法第178條之1第1項第4款","disposition":"罰鍰","amount":300000,"summary":"內部控制制度未落實：跨分公司單日委託金額達1,000萬元以上客戶之徵信作業未確實；受理非專業投資人買進2倍反向ETF等外國有價證券作業處理不當。","url":"https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102&mcustomize=multimessages_view.jsp&dataserno=202602040001&dtable=Penalty"},
+    {"id":"202603020001","date":"2026-03-02","entity":"施會計師","category":"會計師","docNo":"金管證審罰字第1150334183號","law":"洗錢防制法","disposition":"罰鍰","amount":null,"summary":"會計師違反洗錢防制法處分案。","url":"https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102&mcustomize=multimessages_view.jsp&dataserno=202603020001&dtable=Penalty"},
+    {"id":"202603130001","date":"2026-03-13","entity":"國票綜合證券股份有限公司及其受僱人","category":"期貨","docNo":"金管證期罰字第1150332300號；金管證期字第11503323001號","law":"期貨交易法","disposition":"罰鍰","amount":null,"summary":"違反期貨管理法令處分案。","url":"https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102&mcustomize=multimessages_view.jsp&dataserno=202603130001&dtable=Penalty"},
+    {"id":"202604020001","date":"2026-04-02","entity":"永冠能源科技集團有限公司（負責人）","category":"公發公司／負責人","docNo":"金管證審罰字第1150381498號","law":"證券交易法","disposition":"罰鍰","amount":null,"summary":"處永冠能源科技集團有限公司負責人罰鍰案。","url":"https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102&mcustomize=multimessages_view.jsp&dataserno=202604020001&dtable=Penalty"},
+    {"id":"202604230001","date":"2026-04-23","entity":"兆豐國際證券投資信託股份有限公司","category":"投信投顧","docNo":"金管證投罰字第1150381822號","law":"證券投資信託及顧問法","disposition":"罰鍰","amount":300000,"summary":"廣告違規：追蹤指數股票型基金(ETF)廣告以「每月配息」為主要訴求。","url":"https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102&mcustomize=multimessages_view.jsp&dataserno=202604230001&dtable=Penalty"},
+    {"id":"202604240001","date":"2026-04-24","entity":"康和綜合證券股份有限公司","category":"證券商","docNo":"金管證券罰字第1150334483號","law":"證券交易法","disposition":"罰鍰","amount":null,"summary":"違反證券管理法令處分案。","url":"https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102&mcustomize=multimessages_view.jsp&dataserno=202604240001&dtable=Penalty"},
+    {"id":"202606030002","date":"2026-06-03","entity":"永豐金證券股份有限公司","category":"證券商","docNo":"金管證券罰字第11503825881號；金管證券字第11503825882號","law":"證券交易法第178條之1第1項第4款","disposition":"罰鍰","amount":600000,"summary":"內部控制制度未落實：業務員未簽推薦契約即招攬、內部人與客戶同一IP下單、財務人員以個人行動裝置翻拍傳真客戶申請文件、員工以親屬帳戶買賣股票等。","url":"https://www.sfb.gov.tw/ch/home.jsp?id=104&parentpath=0,2,102&mcustomize=multimessages_view.jsp&dataserno=202606030002&dtable=Penalty"}
+  ]
+};
+
+/* 類別 → 固定色位（categorical，順序不循環） */
+const CAT_ORDER = ["證券商","投信投顧","期貨","會計師","公發公司／負責人"];
+const CAT_VAR = {"證券商":"--s1","投信投顧":"--s2","期貨":"--s3","會計師":"--s4","公發公司／負責人":"--s5"};
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const catColor = c => cssv(CAT_VAR[c] || "--muted");
+
+const STORE_KEY = "sfb2026-data";
+let DATA = loadData();
+let state = { cats:new Set(), q:"", sortK:"date", asc:false };
+
+function loadData(){
+  try{ const s = JSON.parse(localStorage.getItem(STORE_KEY)); if(s && Array.isArray(s.cases)) return s; }catch(e){}
+  return DEFAULT_DATA;
+}
+function saveData(d){ localStorage.setItem(STORE_KEY, JSON.stringify(d)); }
+
+const fmt = n => n==null ? "—" : n.toLocaleString("en-US");
+const tip = document.getElementById("tip");
+function showTip(html, x, y){ tip.innerHTML=html; tip.style.opacity=1; tip.style.left=Math.min(x+12, innerWidth-250)+"px"; tip.style.top=(y+14)+"px"; }
+function hideTip(){ tip.style.opacity=0; }
+
+function filtered(){
+  const q = state.q.trim();
+  return DATA.cases.filter(c=>{
+    if(state.cats.size && !state.cats.has(c.category)) return false;
+    if(q){
+      const hay = (c.entity+c.category+c.law+c.summary+c.docNo).toLowerCase();
+      if(!hay.includes(q.toLowerCase())) return false;
+    }
+    return true;
+  });
+}
+
+/* ---------- KPI ---------- */
+function renderKPIs(){
+  const cs = DATA.cases;
+  const total = cs.length;
+  const known = cs.filter(c=>c.amount!=null);
+  const sum = known.reduce((a,c)=>a+c.amount,0);
+  const entities = new Set(cs.map(c=>c.entity)).size;
+  const latest = cs.reduce((a,c)=> c.date>a?c.date:a, "0000-00-00");
+  document.getElementById("kpis").innerHTML = `
+    <div class="kpi"><div class="label">2026 裁罰案件數</div><div class="val">${total}<small>件</small></div></div>
+    <div class="kpi"><div class="label">已揭露罰鍰合計</div><div class="val">${fmt(sum)}<small>元 · ${known.length}/${total} 案</small></div></div>
+    <div class="kpi"><div class="label">涉及受處分對象</div><div class="val">${entities}<small>家／人</small></div></div>
+    <div class="kpi"><div class="label">最近一筆公告</div><div class="val" style="font-size:20px;">${latest}</div></div>`;
+}
+
+/* ---------- 月趨勢（SVG 長條） ---------- */
+function renderTrend(){
+  const W=520,H=210, padL=30,padR=12,padT=12,padB=26;
+  const months=Array.from({length:12},(_,i)=>i+1);
+  const counts=months.map(m=> DATA.cases.filter(c=>+c.date.slice(5,7)===m).length);
+  const max=Math.max(1,...counts);
+  const iw=W-padL-padR, ih=H-padT-padB;
+  const bw=iw/12;
+  const y=v=> padT+ih-(v/max)*ih;
+  let ticks=""; const step = max<=4?1:Math.ceil(max/4);
+  for(let t=0;t<=max;t+=step){ const yy=y(t); ticks+=`<line x1="${padL}" x2="${W-padR}" y1="${yy}" y2="${yy}" stroke="var(--grid)"/><text x="${padL-6}" y="${yy+4}" text-anchor="end" class="axislbl">${t}</text>`; }
+  let bars="";
+  months.forEach((m,i)=>{
+    const v=counts[i]; const bh=(v/max)*ih; const bx=padL+i*bw+bw*0.18; const bwr=bw*0.64; const by=y(v);
+    bars+=`<rect x="${bx}" y="${by}" width="${bwr}" height="${Math.max(v?2:0,bh)}" rx="4" fill="var(--s1)" data-m="${m}" data-v="${v}" class="tbar" style="cursor:default"/>`;
+    if(v) bars+=`<text x="${bx+bwr/2}" y="${by-4}" text-anchor="middle" class="barval">${v}</text>`;
+    bars+=`<text x="${padL+i*bw+bw/2}" y="${H-8}" text-anchor="middle" class="axislbl">${m}</text>`;
+  });
+  document.getElementById("trend").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="每月裁罰件數">${ticks}${bars}</svg>`;
+  document.querySelectorAll(".tbar").forEach(el=>{
+    el.addEventListener("mousemove",e=>showTip(`${el.dataset.m} 月 · <b>${el.dataset.v}</b> 件`,e.clientX,e.clientY));
+    el.addEventListener("mouseleave",hideTip);
+  });
+}
+
+/* ---------- 類別長條（水平，直接標籤） ---------- */
+function renderCats(){
+  const map={}; CAT_ORDER.forEach(c=>map[c]=0);
+  DATA.cases.forEach(c=> map[c.category]=(map[c.category]||0)+1);
+  const rows=Object.keys(map).filter(c=>map[c]>0).sort((a,b)=>map[b]-map[a]);
+  const max=Math.max(1,...rows.map(c=>map[c]));
+  const rowH=34, padL=96, padR=40, W=520, H=rows.length*rowH+8;
+  const iw=W-padL-padR;
+  let svg="";
+  rows.forEach((c,i)=>{
+    const v=map[c]; const bw=(v/max)*iw; const yy=i*rowH+6; const active=state.cats.has(c);
+    svg+=`<text x="${padL-10}" y="${yy+rowH/2}" text-anchor="end" dominant-baseline="middle" class="catlbl">${c}</text>`;
+    svg+=`<rect x="${padL}" y="${yy}" width="${Math.max(bw,3)}" height="${rowH-14}" rx="4" fill="${catColor(c)}" data-c="${c}" class="cbar" style="cursor:pointer;opacity:${state.cats.size&&!active?0.35:1}"/>`;
+    svg+=`<text x="${padL+Math.max(bw,3)+7}" y="${yy+(rowH-14)/2}" dominant-baseline="middle" class="barval">${v}</text>`;
+  });
+  document.getElementById("cats").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="受處分對象類別分布">${svg}</svg>`;
+  document.querySelectorAll(".cbar").forEach(el=>{
+    el.addEventListener("click",()=>toggleCat(el.dataset.c));
+    el.addEventListener("mousemove",e=>showTip(`${el.dataset.c}：<b>${map[el.dataset.c]}</b> 件（點擊篩選）`,e.clientX,e.clientY));
+    el.addEventListener("mouseleave",hideTip);
+  });
+}
+
+/* ---------- 篩選 chips ---------- */
+function renderFilters(){
+  const box=document.getElementById("filters");
+  const chips=CAT_ORDER.filter(c=>DATA.cases.some(x=>x.category===c)).map(c=>{
+    const active=state.cats.has(c);
+    return `<button class="chip ${active?'active':''}" data-c="${c}" style="${active?`background:${catColor(c)};`:''}"><span class="dot" style="background:${catColor(c)}"></span>${c}</button>`;
+  }).join("");
+  box.innerHTML = chips + `<input class="search" id="search" placeholder="🔍 搜尋對象／缺失／文號…" value="${state.q.replace(/"/g,'&quot;')}">`;
+  box.querySelectorAll(".chip").forEach(el=>el.addEventListener("click",()=>toggleCat(el.dataset.c)));
+  const s=document.getElementById("search");
+  s.addEventListener("input",()=>{ state.q=s.value; renderTable(); });
+}
+function toggleCat(c){ state.cats.has(c)?state.cats.delete(c):state.cats.add(c); renderFilters(); renderCats(); renderTable(); }
+
+/* ---------- 明細表 ---------- */
+function renderTable(){
+  const rows=filtered().slice().sort((a,b)=>{
+    let x=a[state.sortK], y=b[state.sortK];
+    if(state.sortK==="amount"){ x=x??-1; y=y??-1; }
+    else { x=(x||"").toString(); y=(y||"").toString(); }
+    const r = x<y?-1:x>y?1:0; return state.asc?r:-r;
+  });
+  const tb=document.getElementById("tbody");
+  tb.innerHTML=rows.map(c=>`
+    <tr>
+      <td class="amt">${c.date}</td>
+      <td><div class="entity">${c.entity}</div><div class="doc">${c.docNo||""}</div></td>
+      <td><span class="pill"><span class="dot" style="background:${catColor(c.category)}"></span>${c.category}</span></td>
+      <td>${c.law||"—"}</td>
+      <td>${c.summary||"—"}</td>
+      <td class="amt">${c.amount==null?'<span style="color:var(--muted)">未揭露</span>':fmt(c.amount)}</td>
+      <td><a href="${c.url}" target="_blank" rel="noopener">原文 ↗</a></td>
+    </tr>`).join("");
+  document.getElementById("empty").hidden = rows.length>0;
+  document.querySelectorAll("th[data-k]").forEach(th=>{
+    th.classList.toggle("sorted", th.dataset.k===state.sortK);
+    th.classList.toggle("asc", th.dataset.k===state.sortK && state.asc);
+  });
+  document.getElementById("foot").textContent = `顯示 ${rows.length} / ${DATA.cases.length} 件 · ${DATA.meta.source}`;
+}
+document.querySelectorAll("th[data-k]").forEach(th=>{
+  th.addEventListener("click",()=>{
+    if(state.sortK===th.dataset.k) state.asc=!state.asc; else { state.sortK=th.dataset.k; state.asc=false; }
+    renderTable();
+  });
+});
+
+/* ---------- meta / banner ---------- */
+function renderMeta(){
+  const m=DATA.meta||{};
+  document.getElementById("metaInfo").textContent = `擷取於 ${m.collectedAt||"—"}（${m.collectedBy||""}）`;
+  document.getElementById("srcLink").href = m.sourceUrl || "https://www.sfb.gov.tw";
+  document.getElementById("banner").innerHTML = `<b>⚠ 資料範圍說明：</b>${m.note||"—"}`;
+}
+
+/* ---------- 工具列 ---------- */
+document.getElementById("themeBtn").addEventListener("click",()=>{
+  const cur=document.documentElement.getAttribute("data-theme");
+  const sysDark=matchMedia("(prefers-color-scheme: dark)").matches;
+  const next = cur ? (cur==="dark"?"light":"dark") : (sysDark?"light":"dark");
+  document.documentElement.setAttribute("data-theme",next);
+  renderTrend(); renderCats(); renderFilters(); renderTable();
+});
+document.getElementById("importBtn").addEventListener("click",()=>document.getElementById("fileInput").click());
+document.getElementById("fileInput").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d||!Array.isArray(d.cases)) throw new Error("格式錯誤：缺少 cases 陣列");
+      DATA=d; saveData(d); renderAll();
+      alert(`已匯入 ${d.cases.length} 筆案件。`);
+    }catch(err){ alert("匯入失敗："+err.message); }
+  };
+  r.readAsText(f);
+});
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  localStorage.removeItem(STORE_KEY); DATA=DEFAULT_DATA; renderAll();
+});
+document.getElementById("csvBtn").addEventListener("click",()=>{
+  const rows=filtered();
+  const head=["公告日","受處分對象","類別","法令依據","處分","罰鍰(元)","缺失事由","文號","連結"];
+  const esc=s=>`"${(s==null?"":String(s)).replace(/"/g,'""')}"`;
+  const body=rows.map(c=>[c.date,c.entity,c.category,c.law,c.disposition,c.amount,c.summary,c.docNo,c.url].map(esc).join(","));
+  const csv="﻿"+[head.join(","),...body].join("\r\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="sfb-2026-裁罰.csv"; a.click();
+});
+
+function renderAll(){ renderMeta(); renderKPIs(); renderTrend(); renderCats(); renderFilters(); renderTable(); }
+renderAll();
+</script>
+</body>
+</html>
